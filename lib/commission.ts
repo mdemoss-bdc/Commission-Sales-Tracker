@@ -242,6 +242,15 @@ export function saleCommission(sale: Sale, rate: number): number {
   return roundMoney(frontEndPay(sale.gross, rate) + backendPay(sale));
 }
 
+/**
+ * Commission shown on an individual deal row: front-end pack + flat only.
+ * F&I and Service are NOT included per row; they are included in the
+ * totals row (which sums saleCommission) and in total pay.
+ */
+export function rowCommission(sale: Sale, rate: number): number {
+  return roundMoney(frontEndPay(sale.gross, rate) + sale.flat);
+}
+
 export function sumField(sales: Sale[] | null | undefined, field: keyof Sale): number {
   return roundMoney(
     asSales(sales).reduce((total, sale) => {

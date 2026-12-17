@@ -10,6 +10,7 @@ import {
   frontEndPay,
   getCommissionRate,
   normalizeStockNumber,
+  rowCommission,
   saleCommission,
   saleHasData,
   shouldAppendLeadRowOnTab,
@@ -148,6 +149,8 @@ export function SalesSheet({
   const totalFlat = sumField(sales, "flat");
   const totalFi = sumField(sales, "fi");
   const totalService = sumField(sales, "service");
+  // Totals row commission includes F&I and Service (full saleCommission),
+  // even though individual rows show rowCommission without them.
   const totalCommission = sales.reduce((sum, sale) => sum + saleCommission(sale, rate), 0);
   // Pack label spans Stock + Customer + optional Deal Type + optional Trade + optional Split
   const packLabelSpan = 2 + (includeDealType ? 1 : 0) + (includeTrade ? 1 : 0) + (includeSplit ? 1 : 0);
@@ -340,7 +343,7 @@ export function SalesSheet({
                           : ""
                       }`}
                     >
-                      {formatMoney(saleCommission(sale, rate))}
+                      {formatMoney(rowCommission(sale, rate))}
                     </td>
                     <td className="action-cell">
                       {readOnly ? null : (

@@ -10,6 +10,7 @@ import {
   shouldAppendLeadRowOnTab,
   nextPackGoal,
   parseDraftPayTiers,
+  rowCommission,
   saleCommission,
   setRuntimePayTiers,
   vacationPayAmount,
@@ -139,6 +140,21 @@ test("deal pay is pack of gross plus flats, F&I, and service", () => {
   });
   assert.equal(saleCommission(deal, 0.2), 375);
   assert.equal(saleCommission(deal, 0.35), 525);
+});
+
+test("row commission excludes F&I and service; the totals figure still includes them", () => {
+  const deal = sale({
+    gross: 1000,
+    flat: 50,
+    fi: 100,
+    service: 25,
+  });
+  // Individual row: pack of gross (200 at 20%) + flat only.
+  assert.equal(rowCommission(deal, 0.2), 250);
+  assert.equal(rowCommission(deal, 0.35), 400);
+  // Totals / total pay keep the full amount, F&I and Service included.
+  assert.equal(saleCommission(deal, 0.2), 375);
+  assert.equal(summarizeSales([deal]).pay, 375);
 });
 
 test("months are named January through December and hold two sheets", () => {

@@ -1,4 +1,4 @@
-import { countUnits, getCommissionRate, saleCommission, vacationPayAmount } from "./commission.ts";
+import { countUnits, getCommissionRate, rowCommission, vacationPayAmount } from "./commission.ts";
 import { isPayload, previousPayload, type DealPayload, type DealRow } from "./deal-records.ts";
 import { formatMoney } from "./format.ts";
 import { vehicleLabel } from "./vehicles.ts";
@@ -265,7 +265,8 @@ export function groupApprovalSheets(
     const units = countUnits(sales.map((row) => row.sale));
     const rate = getCommissionRate(units);
     for (const row of sales) {
-      row.commission = saleCommission(row.sale, rate);
+      // Individual rows match the sheet: pack + flat only, no F&I/Service.
+      row.commission = rowCommission(row.sale, rate);
     }
 
     const extrasPending = Boolean(pendingSheet);
